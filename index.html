@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Poker">
+<meta name="theme-color" content="#0d0f14">
+<title>Poker Masasi</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0f14;--panel:#13151e;--card:#1a1d2a;--line:#252840;--line2:#30344e;
+  --gold:#e8b84b;--gold2:#f5d47a;--red:#e05252;--red2:#ff8080;
+  --grn:#35b870;--grn2:#52d68a;--blue:#4a8fe8;--blue2:#80bfff;
+  --purple:#9b6fe8;--purple2:#c4a0ff;
+  --txt:#edeae2;--txt2:#7a7a8a;--txt3:#40405a;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',sans-serif;min-height:100vh;font-size:14px;}
+/* HEADER */
+.hdr{position:sticky;top:0;z-index:300;height:52px;background:rgba(13,15,20,.97);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 16px;backdrop-filter:blur(10px);}
+.logo{font-family:'Bebas Neue',cursive;font-size:20px;letter-spacing:2px;color:var(--gold);}
+.logo small{font-family:'Inter',sans-serif;font-size:9px;color:var(--txt3);letter-spacing:1px;margin-left:6px;}
+.tabs{display:flex;gap:1px;}
+.tab{background:transparent;border:none;color:var(--txt2);padding:6px 10px;border-radius:6px;font-family:'Inter',sans-serif;font-size:11px;font-weight:500;cursor:pointer;transition:all .18s;}
+.tab:hover{color:var(--txt);background:rgba(255,255,255,.05);}
+.tab.on{color:var(--gold);background:rgba(232,184,75,.12);}
+/* PAGES */
+.pg{display:none;padding:18px 14px;max-width:1100px;margin:0 auto;padding-bottom:90px;}
+.pg.on{display:block;}
+/* TITLES */
+.pgt{font-family:'Bebas Neue',cursive;font-size:28px;letter-spacing:1.5px;color:var(--gold2);margin-bottom:2px;}
+.pgs{font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:1px;margin-bottom:18px;}
+/* KASA TILES */
+.kgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;}
+.ktile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;position:relative;overflow:hidden;}
+.ktile::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.ktile.gold::after{background:var(--gold);}
+.ktile.red::after{background:var(--red);}
+.ktile.green::after{background:var(--grn);}
+.ktile.purple::after{background:var(--purple);}
+.kl{font-size:9px;text-transform:uppercase;letter-spacing:2px;color:var(--txt2);margin-bottom:4px;}
+.kv{font-family:'Bebas Neue',cursive;font-size:32px;line-height:1;letter-spacing:1px;}
+.ktile.gold .kv{color:var(--gold2);}
+.ktile.red .kv{color:var(--red2);}
+.ktile.green .kv{color:var(--grn2);}
+.ktile.purple .kv{color:var(--purple2);}
+.ks{font-size:10px;color:var(--txt2);margin-top:3px;}
+/* BOX */
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;}
+.box+.box{margin-top:10px;}
+.bhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line);}
+.bhd h2{font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--txt2);}
+/* GRIDS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+/* FIELDS */
+.fld{margin-bottom:10px;}
+.fld label{display:block;font-size:11px;font-weight:600;color:var(--txt2);margin-bottom:4px;}
+.fld input,.fld select{width:100%;background:#1a1d2a;border:1.5px solid var(--line2);color:var(--txt);padding:9px 12px;border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;outline:none;transition:border-color .18s;-webkit-appearance:none;appearance:none;}
+.fld input:focus,.fld select:focus{border-color:var(--gold);}
+.fld select option{background:#1a1d2a;}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:9px 16px;border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid transparent;transition:all .16s;white-space:nowrap;}
+.bgld{background:var(--gold);color:#000;border-color:var(--gold);}
+.bgld:hover{background:var(--gold2);}
+.bout{background:transparent;color:var(--gold);border-color:var(--gold);}
+.bout:hover{background:rgba(232,184,75,.1);}
+.bred{background:transparent;color:var(--red2);border-color:var(--red);}
+.bred:hover{background:rgba(224,82,82,.1);}
+.bgrn{background:var(--grn);color:#000;}
+.bgrn:hover{background:var(--grn2);}
+.bgh{background:transparent;color:var(--txt2);border-color:var(--line2);}
+.bgh:hover{color:var(--txt);border-color:var(--txt2);}
+.bpur{background:transparent;color:var(--purple2);border-color:var(--purple);}
+.bpur:hover{background:rgba(155,111,232,.1);}
+.bsm{padding:6px 11px;font-size:11px;}
+.bxs{padding:3px 8px;font-size:10px;}
+/* PLAYER TAGS */
+.ptag{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:18px;background:rgba(232,184,75,.07);border:1.5px solid rgba(232,184,75,.18);font-size:12px;font-weight:500;color:var(--gold);cursor:pointer;transition:all .15s;user-select:none;}
+.ptag:hover{background:rgba(232,184,75,.14);}
+.ptag.on{background:rgba(232,184,75,.22);border-color:var(--gold);}
+.ptags{display:flex;flex-wrap:wrap;gap:7px;}
+/* SETUP ROW */
+.spr{background:#1e2130;border:1.5px solid var(--line2);border-radius:9px;padding:11px 13px;display:flex;align-items:center;gap:10px;margin-bottom:7px;}
+.sprn{flex:1;font-size:13px;font-weight:600;}
+.avt{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',cursive;font-size:17px;background:var(--card);border:1.5px solid var(--line2);flex-shrink:0;color:var(--gold);}
+.avt-lg{width:44px;height:44px;font-size:22px;}
+.avt-dealer{color:var(--purple2);border-color:var(--purple);}
+/* PLAYER CARDS */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:14px;}
+.pcard{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;transition:all .2s;user-select:none;}
+.pcard:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.4);}
+.pcard:active{transform:translateY(0);}
+.pcard.dealer-card{border-color:rgba(155,111,232,.35);background:rgba(155,111,232,.05);}
+.pcard.dealer-card:hover{border-color:var(--purple);}
+.pcard.has-debt{border-color:rgba(224,82,82,.35);}
+.pcard-hint{font-size:9px;color:var(--txt3);text-align:right;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;}
+.pcard-name{font-size:14px;font-weight:700;margin-bottom:2px;}
+.pcard-total{font-family:'Bebas Neue',cursive;font-size:26px;letter-spacing:1px;color:var(--gold2);line-height:1;}
+.pcard.dealer-card .pcard-total{color:var(--purple2);}
+.pcard-sub{font-size:10px;color:var(--txt2);margin-top:3px;}
+.pcard-badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px;}
+/* BADGES */
+.bdg{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:600;}
+.bg-g{background:rgba(53,184,112,.13);color:var(--grn2);border:1px solid rgba(53,184,112,.25);}
+.bg-r{background:rgba(224,82,82,.13);color:var(--red2);border:1px solid rgba(224,82,82,.25);}
+.bg-o{background:rgba(232,184,75,.13);color:var(--gold2);border:1px solid rgba(232,184,75,.25);}
+.bg-b{background:rgba(74,143,232,.13);color:var(--blue2);border:1px solid rgba(74,143,232,.25);}
+.bg-p{background:rgba(155,111,232,.13);color:var(--purple2);border:1px solid rgba(155,111,232,.25);}
+.bg-x{background:rgba(60,60,80,.2);color:var(--txt2);border:1px solid var(--line);}
+/* STATUS BAR */
+.sbar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:9px;font-size:12px;font-weight:500;margin-bottom:16px;}
+.sbar.idle{background:rgba(60,60,80,.12);border:1px solid var(--line);color:var(--txt2);}
+.sbar.live{background:rgba(53,184,112,.08);border:1px solid rgba(53,184,112,.22);color:var(--grn2);}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;animation:pu 1.5s ease infinite;}
+@keyframes pu{0%,100%{opacity:1}50%{opacity:.3}}
+/* VERESIYE */
+.vi{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:9px;background:rgba(224,82,82,.06);border:1px solid rgba(224,82,82,.18);margin-bottom:7px;}
+/* MODAL */
+.ovl{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:500;align-items:center;justify-content:center;backdrop-filter:blur(5px);}
+.ovl.on{display:flex;}
+.mdl{background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:22px;min-width:300px;max-width:680px;width:94%;max-height:92vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.9);animation:mdi .22s ease;}
+@keyframes mdi{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+.mtl{font-family:'Bebas Neue',cursive;font-size:22px;letter-spacing:1px;color:var(--gold2);margin-bottom:14px;padding-bottom:11px;border-bottom:1px solid var(--line);}
+.mact{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;}
+/* CIP POPUP */
+.cur-pills{display:flex;gap:7px;margin-bottom:12px;}
+.cur-pill{flex:1;padding:9px 4px;border-radius:9px;text-align:center;cursor:pointer;border:2px solid var(--line2);background:transparent;font-family:'Inter',sans-serif;font-size:12px;font-weight:700;color:var(--txt2);transition:all .18s;}
+.cur-pill:hover{border-color:var(--txt2);color:var(--txt);}
+.cur-pill.on.tl{border-color:var(--gold);background:rgba(232,184,75,.15);color:var(--gold2);}
+.cur-pill.on.usd{border-color:var(--grn);background:rgba(53,184,112,.15);color:var(--grn2);}
+.cur-pill.on.eur{border-color:var(--blue);background:rgba(74,143,232,.15);color:var(--blue2);}
+.cur-pill .cp-sym{font-size:18px;display:block;margin-bottom:1px;}
+.cur-pill .cp-nm{font-size:9px;opacity:.7;}
+.big-inp{width:100%;background:#1a1d2a;border:2px solid var(--line2);color:var(--txt);padding:12px 16px;border-radius:10px;font-family:'Bebas Neue',cursive;font-size:34px;letter-spacing:2px;outline:none;text-align:center;transition:border-color .18s;margin-bottom:11px;}
+.big-inp:focus{border-color:var(--gold);}
+/* MOVE LOG */
+.mlog-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(37,40,64,.4);}
+.mlog-item:last-child{border-bottom:none;}
+.mlog-time{font-family:'Bebas Neue',cursive;font-size:15px;color:var(--txt3);min-width:40px;}
+.mlog-type{font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;white-space:nowrap;}
+.mlt-s{background:rgba(74,143,232,.15);color:var(--blue2);}
+.mlt-b{background:rgba(53,184,112,.15);color:var(--grn2);}
+.mlt-d{background:rgba(224,82,82,.15);color:var(--red2);}
+.mlt-c{background:rgba(232,184,75,.15);color:var(--gold2);}
+.mlt-x{background:rgba(155,111,232,.15);color:var(--purple2);}
+.mlog-amt{font-family:'Bebas Neue',cursive;font-size:20px;margin-left:auto;}
+.mlog-tl{font-size:10px;color:var(--txt3);}
+/* STATS PAGE */
+.stat-hero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:14px;}
+.rank-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;background:var(--card);border:1px solid var(--line);margin-bottom:8px;cursor:pointer;transition:all .15s;}
+.rank-item:hover{border-color:var(--gold);transform:translateX(2px);}
+.rank-num{font-family:'Bebas Neue',cursive;font-size:26px;color:var(--txt3);min-width:30px;}
+.rank-num.r1{color:var(--gold2);}
+.rank-num.r2{color:#c0c0c0;}
+.rank-num.r3{color:#cd7f32;}
+/* ADD PLAYER LIST */
+.apl-item{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:10px;background:var(--card);border:1.5px solid var(--line);cursor:pointer;transition:all .15s;margin-bottom:7px;}
+.apl-item:hover{border-color:var(--gold);}
+/* CLOSE TABLE */
+.ctbl{width:100%;border-collapse:collapse;}
+.ctbl th{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:var(--txt3);padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;}
+.ctbl td{padding:9px 10px;border-bottom:1px solid rgba(37,40,64,.38);font-size:13px;}
+.ctbl .tr td{border-top:2px solid var(--line2);font-weight:700;padding-top:11px;}
+/* TOAST */
+.toast{position:fixed;bottom:80px;right:14px;background:rgba(26,29,42,.97);border:1px solid var(--line2);border-radius:10px;padding:11px 16px;font-size:12px;font-weight:500;z-index:9999;max-width:260px;transform:translateY(40px);opacity:0;transition:all .26s cubic-bezier(.34,1.56,.64,1);}
+.toast.on{transform:translateY(0);opacity:1;}
+.toast.ts{border-color:var(--grn);color:var(--grn2);}
+.toast.te{border-color:var(--red);color:var(--red2);}
+.toast.ti{border-color:var(--gold);color:var(--gold2);}
+.toast.tw{border-color:#f59e0b;color:#fbbf24;}
+/* HISTORY */
+.hi{padding:13px 15px;border-radius:10px;background:#1a1d2a;border:1px solid var(--line);margin-bottom:8px;cursor:pointer;transition:all .15s;}
+.hi:hover{border-color:var(--gold);transform:translateX(2px);}
+/* BOTTOM NAV */
+.bnav{display:none;position:fixed;bottom:0;left:0;right:0;background:rgba(13,15,20,.97);border-top:1px solid var(--line);padding:6px 0;padding-bottom:calc(6px + env(safe-area-inset-bottom));z-index:300;backdrop-filter:blur(12px);}
+.bnav-items{display:flex;justify-content:space-around;}
+.bnav-btn{display:flex;flex-direction:column;align-items:center;gap:2px;background:transparent;border:none;color:var(--txt2);padding:4px 6px;cursor:pointer;border-radius:7px;transition:all .18s;min-width:48px;}
+.bnav-btn.on{color:var(--gold);}
+.bnav-btn .bi{font-size:19px;line-height:1;}
+.bnav-btn .bl{font-size:9px;font-weight:600;font-family:'Inter',sans-serif;}
+/* MISC */
+.row{display:flex;align-items:center;gap:9px;}
+.rwb{display:flex;align-items:center;justify-content:space-between;}
+.dvd{height:1px;background:var(--line);margin:13px 0;}
+.emp{text-align:center;padding:36px 16px;color:var(--txt3);font-size:12px;}
+.emp .ei{font-size:28px;margin-bottom:8px;opacity:.25;}
+.mb10{margin-bottom:10px;}
+.mb16{margin-bottom:16px;}
+.mt10{margin-top:10px;}
+@media(max-width:600px){
+  .tabs{display:none;}
+  .bnav{display:block;}
+  .kgrid{grid-template-columns:1fr 1fr;}
+  .g2,.g3{grid-template-columns:1fr;}
+  .pgrid{grid-template-columns:1fr 1fr;}
+  .kv{font-size:26px;}
+}
+@media(max-width:360px){.pgrid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="logo">&#9824; POKER <small>PRO</small></div>
+  <div class="tabs">
+    <button class="tab on"  id="tab-gece"     onclick="goPage('gece')">&#127922; Gece</button>
+    <button class="tab"     id="tab-oyuncu"   onclick="goPage('oyuncu')">&#128101; Oyuncular</button>
+    <button class="tab"     id="tab-istat"    onclick="goPage('istat')">&#127942; Kurs</button>
+    
+    <button class="tab"     id="tab-gecmis"   onclick="goPage('gecmis')">&#128220; Gecmis</button>
+    <button class="tab"     id="tab-ayarlar"  onclick="goPage('ayarlar')">&#9881; Ayarlar</button>
+  </div>
+</header>
+
+<div class="toast" id="tst"></div>
+
+<!-- PAGES -->
+<div class="pg on" id="pg-gece"><div id="gece-ic"></div></div>
+
+<div class="pg" id="pg-oyuncu">
+  <div class="pgt">OYUNCULAR</div><div class="pgs">Kayitli oyunculari yonet</div>
+  <div class="g2">
+    <div class="box">
+      <div class="bhd"><h2>Yeni Oyuncu Ekle</h2></div>
+      <div class="fld"><label>Ad Soyad</label><input type="text" id="inp-ad" placeholder="Ahmet Kaya"></div>
+      <div class="fld"><label>Takma Ad (opsiyonel)</label><input type="text" id="inp-nick" placeholder="Kral, Ace..."></div>
+      <button class="btn bgld" onclick="addPlayer()">+ Ekle</button>
+    </div>
+    <div class="box">
+      <div class="bhd"><h2>Kayitli Oyuncular</h2><span style="font-family:'Bebas Neue',cursive;font-size:20px;color:var(--gold);" id="pcnt">0</span></div>
+      <div id="plist"></div>
+    </div>
+  </div>
+</div>
+
+<div class="pg" id="pg-istat">
+  <div class="pgt">BASARI KURSUSU</div><div class="pgs">Oyuncu istatistikleri ve raporlar</div>
+  <div class="box mb10">
+    <div class="bhd"><h2>Tarih Araligi</h2></div>
+    <div class="g2">
+      <div class="fld"><label>Baslangic</label><input type="date" id="stat-from"></div>
+      <div class="fld"><label>Bitis</label><input type="date" id="stat-to"></div>
+    </div>
+    <button class="btn bgld" onclick="renderIstat()">Goster</button>
+    <button class="btn bgh bsm" style="margin-left:8px;" onclick="resetStatDates()">Tum Zamanlar</button>
+  </div>
+  <div id="istat-content"></div>
+</div>
+
+<div class="pg" id="pg-veresiye" style="display:none!important;">
+  <div class="pgt">EFT</div><div class="pgs">Borc takibi</div>
+  <div class="g3 mb10" id="vstats"></div>
+  <div class="box mb10"><div class="bhd"><h2>Aktif Borclar</h2></div><div id="vact"></div></div>
+  <div class="box"><div class="bhd"><h2>Odenmis</h2></div><div id="vpaid"></div></div>
+</div>
+
+<div class="pg" id="pg-gecmis">
+  <div class="pgt">GECMIS</div><div class="pgs">Tum kayitli geceler</div>
+  <div id="hlist"></div>
+</div>
+
+<div class="pg" id="pg-ayarlar">
+  <div class="pgt">AYARLAR</div><div class="pgs">Kur ve tercihler</div>
+  <div class="g2">
+    <div class="box">
+      <div class="bhd"><h2>Doviz Kurlari</h2></div>
+      <div class="fld"><label>1 USD = ? TL</label><input type="number" id="s-usd" step="0.1" min="1"></div>
+      <div class="fld"><label>1 EUR = ? TL</label><input type="number" id="s-eur" step="0.1" min="1"></div>
+      <button class="btn bgld" onclick="saveCur()">Kaydet</button>
+    </div>
+    <div class="box">
+      <div class="bhd"><h2>Tercihler</h2></div>
+      <div class="fld"><label>Varsayilan Para</label>
+        <select id="s-dcur">
+          <option value="TL">&#8378; TL</option>
+          <option value="USD">$ USD</option>
+          <option value="EUR">&#8364; EUR</option>
+        </select></div>
+      <button class="btn bout" onclick="saveCfg()">Kaydet</button>
+      <div class="dvd"></div>
+      <div style="font-size:12px;color:var(--txt2);line-height:2.2;" id="curdsp"></div>
+    </div>
+  </div>
+  <div class="box mt10">
+    <div class="bhd"><h2>Veri</h2></div>
+    <div class="row" style="flex-wrap:wrap;gap:8px;">
+      <button class="btn bout bsm" onclick="exportD()">&#128228; Disa Aktar</button>
+      <button class="btn bgh bsm" onclick="document.getElementById('impf').click()">&#128229; Ice Aktar</button>
+      <input type="file" id="impf" accept=".json" style="display:none" onchange="importD(this)">
+      <button class="btn bred bsm" onclick="wipeAll()">&#128465; Sil</button>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bnav" id="bnav">
+  <div class="bnav-items">
+    <button class="bnav-btn on" id="bnav-gece"     onclick="goPage('gece')"><span class="bi">&#127922;</span><span class="bl">Gece</span></button>
+    <button class="bnav-btn"    id="bnav-oyuncu"   onclick="goPage('oyuncu')"><span class="bi">&#128101;</span><span class="bl">Oyuncu</span></button>
+    <button class="bnav-btn"    id="bnav-istat"    onclick="goPage('istat')"><span class="bi">&#127942;</span><span class="bl">Kursus</span></button>
+    
+    <button class="bnav-btn"    id="bnav-gecmis"   onclick="goPage('gecmis')"><span class="bi">&#128220;</span><span class="bl">Gecmis</span></button>
+    <button class="bnav-btn"    id="bnav-ayarlar"  onclick="goPage('ayarlar')"><span class="bi">&#9881;</span><span class="bl">Ayarlar</span></button>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="ovl" id="m-cip"><div class="mdl" style="max-width:380px;"><div class="mtl" id="mc-t">CIP AL</div><div id="mc-b"></div></div></div>
+<div class="ovl" id="m-kapat"><div class="mdl"><div class="mtl">GECE KAPANIS</div><div id="mk-b"></div><div class="mact" id="mk-a"></div></div></div>
+<div class="ovl" id="m-ode"><div class="mdl" style="max-width:340px;"><div class="mtl">VERESIYE ODE</div><div id="mo-b"></div><div class="mact"><button class="btn bgh" onclick="closeM('m-ode')">Iptal</button><button class="btn bgrn" id="mo-btn">&#10003; Odendi</button></div></div></div>
+<div class="ovl" id="m-hist"><div class="mdl"><div class="mtl" id="mh-t"></div><div id="mh-b"></div><div class="mact"><button class="btn bgld" onclick="closeM('m-hist')">Kapat</button></div></div></div>
+<div class="ovl" id="m-moves"><div class="mdl"><div class="mtl" id="mm-t"></div><div id="mm-b"></div><div class="mact"><button class="btn bgld" onclick="closeM('m-moves')">Kapat</button></div></div></div>
+<div class="ovl" id="m-sil"><div class="mdl" style="max-width:320px;"><div class="mtl">OYUNCU SIL</div><p style="font-size:13px;color:var(--txt2);" id="ms-txt"></p><div class="mact"><button class="btn bgh" onclick="closeM('m-sil')">Iptal</button><button class="btn bred" id="ms-btn">Sil</button></div></div></div>
+<div class="ovl" id="m-addp"><div class="mdl" style="max-width:420px;"><div class="mtl">OYUNCU EKLE</div><div id="map-b"></div><div class="mact"><button class="btn bgh" onclick="closeM('m-addp')">Kapat</button></div></div></div>
+<div class="ovl" id="m-pstat"><div class="mdl"><div class="mtl" id="mps-t"></div><div id="mps-b"></div><div class="mact"><button class="btn bgld" onclick="closeM('m-pstat')">Kapat</button></div></div></div>
+<div class="ovl" id="m-duzelt"><div class="mdl" style="max-width:380px;"><div class="mtl">GIRIS DUZELT / GERİ AL</div><div id="md-b"></div><div class="mact" id="md-a"></div></div></div>
+
+<script>
+var S = {players:[], night:null, history:[], debts:[], cfg:{usd:45, eur:52, defCur:'TL'}};
+var _tt, _dispCur='TL', _cipIdx=-1, _duzeltIdx=-1, _duzeltMoveIdx=-1;
+var DEFAULT_PLAYERS = ['Adnan','Ali','Yasin','Mutti','Ismail','Yilmaz','Amca','Asur','Aykut','Kizilca','Hikmet','Samet','Hakan','Erdem','Celal','Umur'];
+
+function init() {
+  try { var r=localStorage.getItem('pkr8'); if(r) S=JSON.parse(r); } catch(e) {}
+  if(!S.cfg) S.cfg={usd:45,eur:52,defCur:'TL'};
+  if(!S.debts) S.debts=[];
+  if(!S.players) S.players=[];
+  if(!S.history) S.history=[];
+  _dispCur = S.cfg.defCur||'TL';
+  if(S.players.length===0) {
+    for(var i=0;i<DEFAULT_PLAYERS.length;i++)
+      S.players.push({id:'def_'+i, name:DEFAULT_PLAYERS[i], nick:'', added:new Date().toISOString()});
+    save();
+  }
+  var uEl=document.getElementById('s-usd'), eEl=document.getElementById('s-eur'), dEl=document.getElementById('s-dcur');
+  if(uEl) uEl.value=S.cfg.usd;
+  if(eEl) eEl.value=S.cfg.eur;
+  if(dEl) dEl.value=S.cfg.defCur;
+  var ovls=document.querySelectorAll('.ovl');
+  for(var i=0;i<ovls.length;i++){(function(ov){ov.addEventListener('click',function(e){if(e.target===ov)ov.classList.remove('on');});})(ovls[i]);}
+  // stat dates default
+  var today=new Date().toISOString().split('T')[0];
+  var d90=new Date(); d90.setDate(d90.getDate()-90);
+  var sFrom=document.getElementById('stat-from'), sTo=document.getElementById('stat-to');
+  if(sFrom) sFrom.value=d90.toISOString().split('T')[0];
+  if(sTo) sTo.value=today;
+  renderAll();
+}
+
+function save(){localStorage.setItem('pkr8',JSON.stringify(S));}
+function renderAll(){renderGece();renderPlayers();renderIstat();renderDebts();renderHistory();renderSettings();}
+
+function goPage(id){
+  document.querySelectorAll('.pg').forEach(function(p){p.classList.remove('on');});
+  document.querySelectorAll('.tab,.bnav-btn').forEach(function(b){b.classList.remove('on');});
+  var pg=document.getElementById('pg-'+id), tb=document.getElementById('tab-'+id), bb=document.getElementById('bnav-'+id);
+  if(pg) pg.classList.add('on');
+  if(tb) tb.classList.add('on');
+  if(bb) bb.classList.add('on');
+  if(id==='istat') renderIstat();
+}
+
+function sym(c){return c==='USD'?'$':c==='EUR'?'€':'₺';}
+function toTL(amt,cur){if(cur==='USD') return amt*S.cfg.usd; if(cur==='EUR') return amt*S.cfg.eur; return amt;}
+function fromTL(tl,cur){if(cur==='USD') return tl/S.cfg.usd; if(cur==='EUR') return tl/S.cfg.eur; return tl;}
+function fmtM(tlAmt,cur){cur=cur||_dispCur; return sym(cur)+fromTL(tlAmt,cur).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function fmtT(iso){var d=new Date(iso),h=d.getHours(),m=d.getMinutes();return (h<10?'0':'')+h+':'+(m<10?'0':'')+m;}
+function fmtD(iso){return new Date(iso).toLocaleDateString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric'});}
+function pname(p){return p.nick||p.name;}
+
+/* ══════════════════════════════
+   GECE RENDER
+══════════════════════════════ */
+function renderGece(){
+  var el=document.getElementById('gece-ic'); if(!el) return;
+  if(S.night) renderActive(el); else renderSetup(el);
+}
+
+function renderSetup(el){
+  var today=new Date().toISOString().split('T')[0];
+  var tagHtml='';
+  for(var i=0;i<S.players.length;i++){
+    var p=S.players[i];
+    tagHtml+='<div class="ptag" id="ptag-'+p.id+'" onclick="pickP(\''+p.id+'\')">'
+      +'<div class="avt" style="width:22px;height:22px;font-size:11px;">'+pname(p).charAt(0).toUpperCase()+'</div>'
+      +pname(p)+'</div>';
+  }
+  var rowHtml='';
+  for(var i=0;i<S.players.length;i++){
+    var p=S.players[i];
+    rowHtml+='<div class="spr" id="spr-'+p.id+'" style="display:none;">'
+      +'<div class="avt">'+pname(p).charAt(0).toUpperCase()+'</div>'
+      +'<div style="flex:1;"><div class="sprn">'+pname(p)+'</div></div>'
+      +'<select id="scc-'+p.id+'" style="background:#1a1d2a;border:1.5px solid var(--line2);color:var(--txt);padding:5px 8px;border-radius:7px;font-size:12px;font-weight:700;outline:none;-webkit-appearance:none;">'
+        +'<option value="TL">&#8378; TL</option><option value="USD">$ USD</option><option value="EUR">&#8364; EUR</option>'
+      +'</select>'
+      +'<input type="number" id="sc-'+p.id+'" placeholder="Miktar" min="1" step="1"'
+        +' style="width:80px;background:#1a1d2a;border:1.5px solid var(--line2);color:var(--txt);padding:7px 9px;border-radius:7px;font-family:\'Bebas Neue\',cursive;font-size:18px;outline:none;text-align:center;">'
+      +'<button onclick="unpickP(\''+p.id+'\')" style="width:26px;height:26px;border-radius:5px;background:transparent;border:1.5px solid var(--line2);color:var(--txt3);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;">&#215;</button>'
+      +'</div>';
+  }
+  el.innerHTML='<div class="pgt">YENI GECE</div><div class="pgs">Geceye baslamak icin ayarla</div>'
+    +'<div class="sbar idle"><div class="dot" style="animation:none;opacity:.35;"></div>Aktif gece yok</div>'
+    +'<div class="g2">'
+      +'<div class="box"><div class="bhd"><h2>Gece Bilgileri</h2></div>'
+        +'<div class="fld"><label>Tarih</label><input type="date" id="n-tarih" value="'+today+'"></div>'
+        +'<div class="fld"><label>Gece Adi (opsiyonel)</label><input type="text" id="n-ad" placeholder="Cuma Gecesi #1"></div>'
+        +'<div class="fld"><label>Para Birimi</label>'
+          +'<select id="n-cur" style="width:100%;background:#1a1d2a;border:1.5px solid var(--line2);color:var(--txt);padding:9px 12px;border-radius:8px;font-size:13px;font-weight:600;outline:none;-webkit-appearance:none;">'
+            +'<option value="TL"'+(S.cfg.defCur==='TL'?' selected':'')+'>&#8378; TL</option>'
+            +'<option value="USD"'+(S.cfg.defCur==='USD'?' selected':'')+'>$ USD</option>'
+            +'<option value="EUR"'+(S.cfg.defCur==='EUR'?' selected':'')+'>&#8364; EUR</option>'
+          +'</select></div>'
+        +'<div class="fld"><label>1 Cip = ? Para</label><input type="number" id="n-cd" value="1" min="0.01" step="0.01"></div>'
+      +'</div>'
+      +'<div class="box"><div class="bhd"><h2>Oyuncu Sec</h2><span style="font-size:10px;color:var(--txt3);">Tikla &#8594;</span></div>'
+        +(S.players.length===0
+          ?'<div class="emp"><div class="ei">&#128100;</div>Once Oyuncular sekmesinden ekleyin</div>'
+          :'<div class="ptags mb10">'+tagHtml+'</div><div id="selwrap">'+rowHtml+'</div>'
+        )
+      +'</div>'
+    +'</div>'
+    +'<div style="margin-top:14px;">'
+      +'<button class="btn bgld" style="font-size:14px;padding:12px 32px;" onclick="startNight()">&#127922; GECEYI BASLAT</button>'
+    +'</div>';
+}
+
+function pickP(id){
+  var tag=document.getElementById('ptag-'+id), row=document.getElementById('spr-'+id);
+  if(tag) tag.classList.add('on');
+  if(row){row.style.display='flex'; var inp=document.getElementById('sc-'+id); if(inp) inp.focus();}
+}
+function unpickP(id){
+  var tag=document.getElementById('ptag-'+id), row=document.getElementById('spr-'+id);
+  if(tag) tag.classList.remove('on');
+  if(row) row.style.display='none';
+  var inp=document.getElementById('sc-'+id); if(inp) inp.value='';
+}
+
+function startNight(){
+  var tarih=(document.getElementById('n-tarih')||{}).value||'';
+  var ad=((document.getElementById('n-ad')||{}).value||'').trim();
+  var cur=(document.getElementById('n-cur')||{}).value||'TL';
+  var cd=parseFloat((document.getElementById('n-cd')||{}).value)||1;
+  if(!tarih){showT('Tarih secin','te');return;}
+  var sel=[],err=false;
+  for(var i=0;i<S.players.length;i++){
+    var p=S.players[i];
+    var row=document.getElementById('spr-'+p.id);
+    if(!row||row.style.display==='none') continue;
+    var sc=parseFloat((document.getElementById('sc-'+p.id)||{}).value)||0;
+    var pCur=(document.getElementById('scc-'+p.id)||{}).value||cur;
+    if(sc<=0){showT(pname(p)+' icin miktar girin!','te');err=true;break;}
+    sel.push({id:p.id, name:pname(p), isDealer:false,
+      startTL:toTL(sc,pCur), totalTL:toTL(sc,pCur), veresiyeTL:0,
+      _selCur:pCur,
+      moves:[{type:'start',amt:sc,cur:pCur,tlAmt:toTL(sc,pCur),time:new Date().toISOString()}]
+    });
+  }
+  if(err) return;
+  if(!sel.length){showT('En az 1 oyuncu secin','te');return;}
+
+  // DEALER her zaman otomatik eklenir - sifir girisli
+  sel.push({id:'__dealer__', name:'Dealer', isDealer:true,
+    startTL:0, totalTL:0, veresiyeTL:0, _selCur:cur,
+    moves:[]
+  });
+
+  S.night={id:''+Date.now(), tarih, cur, cd, ad:ad||('Gece '+tarih), players:sel, start:new Date().toISOString()};
+  _dispCur=cur;
+  save(); renderGece();
+  showT('Gece baslatildi!','ts');
+}
+
+function renderActive(el){
+  var g=S.night, ps=g.players;
+  var totalTL=0, verTL=0, dealerTL=0;
+  // Para birimi bazında gerçek girişleri hesapla
+  var girisTL=0, girisUSD=0, girisEUR=0;
+  var eftTL=0, eftUSD=0, eftEUR=0;
+  for(var i=0;i<ps.length;i++){
+    var p=ps[i];
+    if(p.isDealer){ dealerTL+=p.totalTL; continue; }
+    totalTL+=p.totalTL; verTL+=p.veresiyeTL;
+    // Her hareketi tara - iptal olmayanları say
+    for(var j=0;j<p.moves.length;j++){
+      var m=p.moves[j]; if(m.type==='cancel') continue;
+      if(m.cur==='TL')  girisTL +=m.tlAmt;
+      if(m.cur==='USD') girisUSD+=m.amt;
+      if(m.cur==='EUR') girisEUR+=m.amt;
+      if(m.type==='debt'){
+        if(m.cur==='TL')  eftTL +=m.tlAmt;
+        if(m.cur==='USD') eftUSD+=m.amt;
+        if(m.cur==='EUR') eftEUR+=m.amt;
+      }
+    }
+  }
+  var nakitTL=totalTL-verTL;
+
+  // Para birimi detay satırı oluştur
+  function curDetail(tl, usd, eur){
+    var parts=[];
+    if(tl>0)  parts.push('&#8378;'+tl.toFixed(0));
+    if(usd>0) parts.push('$'+usd.toFixed(0));
+    if(eur>0) parts.push('&#8364;'+eur.toFixed(0));
+    return parts.length>0 ? parts.join(' + ') : '—';
+  }
+
+  var kasaHtml='<div class="kgrid">'
+    +'<div class="ktile gold"><div class="kl">TOPLAM KASA</div>'
+      +'<div class="kv">&#8378;'+totalTL.toFixed(0)+'</div>'
+      +'<div class="ks" style="line-height:1.7;">'+curDetail(girisTL,girisUSD,girisEUR)+'</div>'
+    +'</div>'
+    +'<div class="ktile red"><div class="kl">EFT</div>'
+      +'<div class="kv">&#8378;'+verTL.toFixed(0)+'</div>'
+      +'<div class="ks" style="line-height:1.7;">'+(verTL>0?curDetail(eftTL,eftUSD,eftEUR):'—')+'</div>'
+    +'</div>'
+    +'<div class="ktile green"><div class="kl">NAKIT KASA</div>'
+      +'<div class="kv">&#8378;'+nakitTL.toFixed(0)+'</div>'
+      +'<div class="ks">$'+(nakitTL/S.cfg.usd).toFixed(0)+' &bull; &#8364;'+(nakitTL/S.cfg.eur).toFixed(0)+'</div>'
+    +'</div>'
+  +'</div>';
+
+  if(dealerTL>0) kasaHtml='<div class="kgrid" style="grid-template-columns:repeat(4,1fr);">'
+    +'<div class="ktile gold"><div class="kl">TOPLAM KASA</div><div class="kv">&#8378;'+totalTL.toFixed(0)+'</div>'
+      +'<div class="ks" style="line-height:1.7;">'+curDetail(girisTL,girisUSD,girisEUR)+'</div></div>'
+    +'<div class="ktile red"><div class="kl">EFT</div><div class="kv">&#8378;'+verTL.toFixed(0)+'</div>'
+      +'<div class="ks" style="line-height:1.7;">'+(verTL>0?curDetail(eftTL,eftUSD,eftEUR):'—')+'</div></div>'
+    +'<div class="ktile green"><div class="kl">NAKIT KASA</div><div class="kv">&#8378;'+nakitTL.toFixed(0)+'</div>'
+      +'<div class="ks">$'+(nakitTL/S.cfg.usd).toFixed(0)+' &bull; &#8364;'+(nakitTL/S.cfg.eur).toFixed(0)+'</div></div>'
+    +'<div class="ktile purple"><div class="kl">DEALER BAKHSIS</div><div class="kv">&#8378;'+dealerTL.toFixed(0)+'</div>'
+      +'<div class="ks">Toplam bahsis</div></div>'
+    +'</div>';
+
+  var cards='';
+  for(var i=0;i<ps.length;i++){
+    var p=ps[i], hasD=p.veresiyeTL>0;
+    var last=p.moves.length>0?fmtT(p.moves[p.moves.length-1].time):'--:--';
+    if(p.isDealer){
+      // Dealer aktif gece ekranında gözükmez, sadece kapanışta gösterilir
+    } else {
+      cards+='<div class="pcard'+(hasD?' has-debt':'')+'" onclick="openCipModal('+i+')">'
+        +'<div class="pcard-hint">TIKLA &#8594;</div>'
+        +'<div class="row" style="gap:8px;margin-bottom:8px;">'
+          +'<div class="avt avt-lg">'+p.name.charAt(0).toUpperCase()+'</div>'
+          +'<div><div class="pcard-name">'+p.name+'</div>'
+            +'<div style="font-size:10px;color:var(--txt3);">'+p.moves.length+' hareket &bull; son: '+last+'</div>'
+          +'</div>'
+        +'</div>'
+        +'<div class="pcard-total">&#8378;'+p.totalTL.toFixed(0)+'</div>'
+        +'<div class="pcard-sub">Bas: &#8378;'+p.startTL.toFixed(0)+(hasD?' &bull; <span style="color:var(--red2);">EFT: &#8378;'+p.veresiyeTL.toFixed(0)+'</span>':'')+'</div>'
+        +'<div class="pcard-badges">'
+          +(hasD?'<span class="bdg bg-r">&#9888; Veresiyeli</span>':'<span class="bdg bg-g">&#10003; Temiz</span>')
+        +'</div>'
+      +'</div>';
+    }
+  }
+
+  el.innerHTML='<div class="pgt">'+g.ad+'</div>'
+    +'<div class="pgs">'+g.tarih+' &bull; '+g.cur+' &bull; 1 cip = '+g.cd+' '+g.cur+'</div>'
+    +'<div class="sbar live"><div class="dot"></div>AKTIF &mdash; '+(ps.length-1)+' oyuncu + Dealer &bull; Oyuncuya tikla</div>'
+    +kasaHtml
+    +'<div class="rwb mb10">'
+      +'<span style="font-size:10px;color:var(--txt2);text-transform:uppercase;letter-spacing:1.5px;">Oyuncular</span>'
+      +'<button class="btn bout bsm" onclick="openAddPlayer()">+ Oyuncu Ekle</button>'
+    +'</div>'
+    +'<div class="pgrid">'+cards+'</div>'
+    +'<div class="row" style="flex-wrap:wrap;gap:9px;margin-top:6px;">'
+      +'<button class="btn bred" style="font-size:13px;padding:10px 24px;" onclick="openClose()">&#128274; GECEYI KAPAT</button>'
+      +'<button class="btn bgh bsm" onclick="vSummary()">EFT</button>'
+    +'</div>';
+}
+
+/* ══════════════════════════════
+   CIP MODAL
+══════════════════════════════ */
+function openCipModal(i){
+  _cipIdx=i;
+  renderCipModal();
+  openM('m-cip');
+}
+
+function renderCipModal(){
+  var i=_cipIdx, g=S.night, p=g.players[i]; if(!p) return;
+  if(!p._selCur) p._selCur=g.cur;
+  var isDealer=p.isDealer;
+
+  document.getElementById('mc-t').textContent=(isDealer?'DEALER BAKHSIS':p.name.toUpperCase()+' — CIP AL');
+
+  var pillsHtml=['TL','USD','EUR'].map(function(c){
+    var on=p._selCur===c?' on '+c.toLowerCase():'';
+    return '<div class="cur-pill'+on+'" onclick="setCipCur('+i+',\''+c+'\')">'
+      +'<span class="cp-sym">'+sym(c)+'</span><span>'+c+'</span><span class="cp-nm">'+(c==='TL'?'Lira':c==='USD'?'Dolar':'Euro')+'</span></div>';
+  }).join('');
+
+  var stat='';
+  if(!isDealer){
+    stat='<div style="background:var(--card);border:1px solid var(--line);border-radius:9px;padding:11px 14px;margin-bottom:14px;">'
+      +'<div style="display:flex;justify-content:space-between;margin-bottom:4px;">'
+        +'<span style="font-size:11px;color:var(--txt2);">Toplam Odedi</span>'
+        +'<span style="font-family:\'Bebas Neue\',cursive;font-size:20px;color:var(--gold2);">&#8378;'+p.totalTL.toFixed(2)+'</span>'
+      +'</div>'
+      +(p.veresiyeTL>0?'<div style="display:flex;justify-content:space-between;">'
+        +'<span style="font-size:11px;color:var(--txt2);">EFT</span>'
+        +'<span style="font-family:\'Bebas Neue\',cursive;font-size:18px;color:var(--red2);">&#8378;'+p.veresiyeTL.toFixed(2)+'</span>'
+      +'</div>':'')
+    +'</div>';
+  } else {
+    stat='<div style="background:rgba(155,111,232,.08);border:1px solid rgba(155,111,232,.25);border-radius:9px;padding:11px 14px;margin-bottom:14px;">'
+      +'<div style="display:flex;justify-content:space-between;">'
+        +'<span style="font-size:11px;color:var(--txt2);">Toplam Bahsis</span>'
+        +'<span style="font-family:\'Bebas Neue\',cursive;font-size:20px;color:var(--purple2);">&#8378;'+p.totalTL.toFixed(2)+'</span>'
+      +'</div>'
+    +'</div>';
+  }
+
+  var actionBtns=isDealer
+    ?'<button class="btn bpur" style="flex:1;font-size:14px;padding:12px;" onclick="doBuy('+i+')">+ BAKHSIS EKLE</button>'
+    :'<div style="display:flex;gap:8px;">'
+      +'<button class="btn bgld" style="flex:1;font-size:13px;padding:11px;" onclick="doBuy('+i+')">&#10003; AL</button>'
+      +'<button class="btn bred" style="flex:1;font-size:13px;padding:11px;" onclick="doDebt('+i+')">EFT</button>'
+    +'</div>';
+
+  document.getElementById('mc-b').innerHTML=stat
+    +'<div style="font-size:10px;font-weight:600;color:var(--txt2);text-transform:uppercase;letter-spacing:1px;margin-bottom:7px;">Para Birimi</div>'
+    +'<div class="cur-pills">'+pillsHtml+'</div>'
+    +'<div style="font-size:10px;font-weight:600;color:var(--txt2);text-transform:uppercase;letter-spacing:1px;margin-bottom:7px;">Miktar</div>'
+    +'<input type="number" class="big-inp" id="cip-amt" placeholder="0" min="0" step="1">'
+    +actionBtns
+    +'<div style="margin-top:11px;display:flex;gap:7px;">'
+      +'<button class="btn bgh bsm" style="flex:1;" onclick="closeM(\'m-cip\');showMoves('+i+')">Hareketler</button>'
+      +(isDealer?'':'<button class="btn bgh bsm" style="flex:1;" onclick="closeM(\'m-cip\');openDuzelt('+i+')">Duzelt/Geri Al</button>')
+    +'</div>';
+
+  setTimeout(function(){var e=document.getElementById('cip-amt');if(e)e.focus();},120);
+}
+
+function setCipCur(i,cur){
+  S.night.players[i]._selCur=cur;
+  renderCipModal();
+}
+
+function doBuy(i){
+  var p=S.night.players[i];
+  var amt=parseFloat((document.getElementById('cip-amt')||{}).value)||0;
+  if(amt<=0){showT('Miktar girin','te');return;}
+  var cur=p._selCur||S.night.cur;
+  var tlAmt=toTL(amt,cur);
+  p.totalTL+=tlAmt;
+  p.moves.push({type:'buy',amt:amt,cur:cur,tlAmt:tlAmt,time:new Date().toISOString()});
+  save(); closeM('m-cip'); renderGece();
+  showT(p.name+': +'+sym(cur)+amt+' eklendi','ts');
+}
+
+function doDebt(i){
+  var p=S.night.players[i];
+  var amt=parseFloat((document.getElementById('cip-amt')||{}).value)||0;
+  if(amt<=0){showT('Miktar girin','te');return;}
+  var cur=p._selCur||S.night.cur;
+  var tlAmt=toTL(amt,cur);
+  p.totalTL+=tlAmt; p.veresiyeTL+=tlAmt;
+  p.moves.push({type:'debt',amt:amt,cur:cur,tlAmt:tlAmt,time:new Date().toISOString()});
+  save(); closeM('m-cip'); renderGece();
+  showT(p.name+': '+sym(cur)+amt+' EFT eklendi','tw');
+}
+
+/* ══════════════════════════════
+   DUZELT / GERİ AL
+══════════════════════════════ */
+function openDuzelt(idx){
+  _duzeltIdx=idx;
+  var p=S.night.players[idx];
+  var rows='';
+  for(var j=0;j<p.moves.length;j++){
+    var m=p.moves[j];
+    var typeClass=m.type==='start'?'mlt-s':m.type==='debt'?'mlt-d':m.type==='correct'?'mlt-c':m.type==='cancel'?'mlt-x':'mlt-b';
+    var typeLbl=m.type==='start'?'Baslangic':m.type==='debt'?'Veresiye':m.type==='correct'?'Duzeltme':m.type==='cancel'?'Iptal':'Cip Al';
+    var clr=m.type==='debt'?'var(--red2)':m.type==='correct'?'var(--gold2)':m.type==='cancel'?'var(--txt3)':m.type==='start'?'var(--blue2)':'var(--grn2)';
+    var canAct=(m.type==='buy'||m.type==='debt');
+    rows+='<div class="mlog-item">'
+      +'<div class="mlog-time">'+fmtT(m.time)+'</div>'
+      +'<span class="mlog-type '+typeClass+'">'+typeLbl+'</span>'
+      +'<div style="margin-left:auto;text-align:right;margin-right:8px;">'
+        +'<div class="mlog-amt" style="color:'+clr+';">'+sym(m.cur)+m.amt.toFixed(2)+'</div>'
+        +'<div class="mlog-tl">&#8378;'+m.tlAmt.toFixed(2)+'</div>'
+      +'</div>'
+      +(canAct?'<div style="display:flex;flex-direction:column;gap:4px;">'
+        +'<button class="btn bgh bxs" onclick="duzeltMove('+idx+','+j+',\'correct\')">Duzelt</button>'
+        +'<button class="btn bred bxs" onclick="duzeltMove('+idx+','+j+',\'cancel\')">Geri Al</button>'
+        +'</div>':'<div style="width:70px;"></div>')
+    +'</div>';
+  }
+  document.getElementById('md-b').innerHTML='<div style="font-size:11px;color:var(--txt2);margin-bottom:12px;">Hatali giris icin <strong style="color:var(--txt);">Duzelt</strong> (yeni miktar girersiniz) veya <strong style="color:var(--txt);">Geri Al</strong> (siler) secin.</div>'
+    +(rows||'<div class="emp"><div class="ei">—</div>Hareket yok</div>');
+  document.getElementById('md-a').innerHTML='<button class="btn bgld" onclick="closeM(\'m-duzelt\')">Tamam</button>';
+  openM('m-duzelt');
+}
+
+function duzeltMove(pidx, midx, action){
+  var p=S.night.players[pidx], m=p.moves[midx];
+  if(action==='cancel'){
+    if(!confirm('Bu giris silinecek: '+sym(m.cur)+m.amt.toFixed(2)+'. Emin misiniz?')) return;
+    // Geri al - etkisini geri çevir
+    p.totalTL-=m.tlAmt;
+    if(m.type==='debt') p.veresiyeTL-=m.tlAmt;
+    // Move'u iptal olarak işaretle
+    m.type='cancel'; m.cancelledAt=new Date().toISOString();
+    showT('Giris iptal edildi','ti');
+  } else {
+    // Duzelt - yeni miktar sor
+    var yeni=prompt('Yeni miktar girin ('+sym(m.cur)+'):');
+    if(!yeni) return;
+    var yeniAmt=parseFloat(yeni)||0;
+    if(yeniAmt<=0){showT('Gecersiz miktar','te');return;}
+    var yeniTL=toTL(yeniAmt,m.cur);
+    // Eski etkiyi geri al
+    p.totalTL-=m.tlAmt;
+    if(m.type==='debt') p.veresiyeTL-=m.tlAmt;
+    // Yeni deger uygula
+    p.totalTL+=yeniTL;
+    if(m.type==='debt') p.veresiyeTL+=yeniTL;
+    // Move'u guncelle
+    var eskiAmt=m.amt;
+    m.amt=yeniAmt; m.tlAmt=yeniTL; m.type='correct';
+    m.correctNote='Duzeltme: '+sym(m.cur)+eskiAmt.toFixed(2)+' → '+sym(m.cur)+yeniAmt.toFixed(2);
+    m.correctedAt=new Date().toISOString();
+    showT('Giris duzeltildi','ts');
+  }
+  save(); renderGece(); openDuzelt(pidx);
+}
+
+/* ══════════════════════════════
+   HAREKETLER
+══════════════════════════════ */
+function showMoves(i){
+  var p=S.night.players[i], rows='';
+  for(var j=0;j<p.moves.length;j++){
+    var m=p.moves[j];
+    var tc=m.type==='start'?'mlt-s':m.type==='debt'?'mlt-d':m.type==='correct'?'mlt-c':m.type==='cancel'?'mlt-x':'mlt-b';
+    var tl=m.type==='start'?'Baslangic':m.type==='debt'?'Veresiye':m.type==='correct'?'Duzeltme':m.type==='cancel'?'Iptal':'Cip Al';
+    var cl=m.type==='debt'?'var(--red2)':m.type==='cancel'?'var(--txt3)':m.type==='correct'?'var(--gold2)':m.type==='start'?'var(--blue2)':'var(--grn2)';
+    rows+='<div class="mlog-item"><div class="mlog-time">'+fmtT(m.time)+'</div>'
+      +'<span class="mlog-type '+tc+'">'+tl+'</span>'
+      +(m.correctNote?'<span style="font-size:9px;color:var(--txt3);flex:1;margin-left:6px;">'+m.correctNote+'</span>':'<span style="flex:1;"></span>')
+      +'<div style="text-align:right;"><div class="mlog-amt" style="color:'+cl+';">'+sym(m.cur)+m.amt.toFixed(2)+'</div>'
+        +'<div class="mlog-tl">&#8378;'+m.tlAmt.toFixed(2)+'</div></div></div>';
+  }
+  document.getElementById('mm-t').textContent=(p.isDealer?'Dealer — Hareketler':p.name+' — Hareketler');
+  document.getElementById('mm-b').innerHTML=(rows||'<div class="emp"><div class="ei">—</div>Hareket yok</div>')
+    +'<div style="display:flex;justify-content:space-between;align-items:center;padding-top:12px;margin-top:6px;border-top:2px solid var(--line2);">'
+      +'<span style="font-size:11px;font-weight:600;color:var(--txt2);">TOPLAM</span>'
+      +'<span style="font-family:\'Bebas Neue\',cursive;font-size:28px;color:'+(p.isDealer?'var(--purple2)':'var(--gold2)')+';">&#8378;'+p.totalTL.toFixed(2)+'</span>'
+    +'</div>'
+    +(p.veresiyeTL>0?'<div style="display:flex;justify-content:space-between;padding-top:6px;">'
+      +'<span style="font-size:11px;font-weight:600;color:var(--red2);">EFT</span>'
+      +'<span style="font-family:\'Bebas Neue\',cursive;font-size:20px;color:var(--red2);">&#8378;'+p.veresiyeTL.toFixed(2)+'</span>'
+    +'</div>':'');
+  openM('m-moves');
+}
+
+/* ══════════════════════════════
+   OYUNCU EKLE (GECE İÇİ)
+══════════════════════════════ */
+function openAddPlayer(){
+  var g=S.night, inN={};
+  for(var i=0;i<g.players.length;i++) inN[g.players[i].id]=true;
+  var avail=S.players.filter(function(p){return !inN[p.id];});
+  var html='';
+  if(!avail.length){
+    html='<div class="emp"><div class="ei">&#10003;</div>Tum kayitli oyuncular zaten gecede.</div>';
+  } else {
+    for(var i=0;i<avail.length;i++){
+      var p=avail[i];
+      html+='<div class="apl-item" onclick="selAddPlayer(\''+p.id+'\')"><div class="avt">'+pname(p).charAt(0).toUpperCase()+'</div>'
+        +'<div style="flex:1;font-size:14px;font-weight:600;">'+p.name+'</div>'
+        +'<span style="font-size:12px;color:var(--gold);">Ekle &#8594;</span></div>';
+    }
+  }
+  document.getElementById('map-b').innerHTML=html;
+  openM('m-addp');
+}
+
+function selAddPlayer(id){
+  var p=null;
+  for(var i=0;i<S.players.length;i++){if(S.players[i].id===id){p=S.players[i];break;}}
+  if(!p) return;
+  document.getElementById('map-b').innerHTML=
+    '<div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--line);">'
+      +'<div class="avt avt-lg">'+pname(p).charAt(0).toUpperCase()+'</div>'
+      +'<div><div style="font-size:15px;font-weight:700;">'+p.name+'</div>'
+        +'<div style="font-size:11px;color:var(--txt2);">Para birimi ve baslangic girin</div></div>'
+    +'</div>'
+    +'<div class="cur-pills" id="ap-pills">'
+      +['TL','USD','EUR'].map(function(c,ci){
+        return '<div class="cur-pill'+(ci===0?' on tl':'')+'" id="app-'+c+'" onclick="apSelCur(\''+c+'\')">'
+          +'<span class="cp-sym">'+sym(c)+'</span><span>'+c+'</span><span class="cp-nm">'+(c==='TL'?'Lira':c==='USD'?'Dolar':'Euro')+'</span></div>';
+      }).join('')
+    +'</div>'
+    +'<input type="number" class="big-inp" id="ap-amt" placeholder="0" min="1" step="1">'
+    +'<input type="hidden" id="ap-id" value="'+id+'"><input type="hidden" id="ap-cur" value="TL">'
+    +'<div style="display:flex;gap:8px;">'
+      +'<button class="btn bgld" style="flex:1;font-size:13px;padding:11px;" onclick="confirmAddPlayer()">&#10003; GECEYE EKLE</button>'
+      +'<button class="btn bgh" style="padding:11px 13px;" onclick="openAddPlayer()">&#8592;</button>'
+    +'</div>';
+  setTimeout(function(){var e=document.getElementById('ap-amt');if(e)e.focus();},100);
+}
+
+function apSelCur(cur){
+  var h=document.getElementById('ap-cur'); if(h) h.value=cur;
+  document.querySelectorAll('#ap-pills .cur-pill').forEach(function(el){el.className='cur-pill';});
+  var el=document.getElementById('app-'+cur); if(el) el.className='cur-pill on '+cur.toLowerCase();
+}
+
+function confirmAddPlayer(){
+  var id=(document.getElementById('ap-id')||{}).value||'';
+  var cur=(document.getElementById('ap-cur')||{}).value||'TL';
+  var amt=parseFloat((document.getElementById('ap-amt')||{}).value)||0;
+  if(!id){showT('Oyuncu secilmedi','te');return;}
+  if(amt<=0){showT('Miktar girin','te');return;}
+  var p=null;
+  for(var i=0;i<S.players.length;i++){if(S.players[i].id===id){p=S.players[i];break;}}
+  if(!p) return;
+  var tlAmt=toTL(amt,cur);
+  // Insert before dealer
+  var dealerIdx=S.night.players.findIndex(function(x){return x.isDealer;});
+  var newPlayer={id:p.id,name:pname(p),isDealer:false,
+    startTL:tlAmt,totalTL:tlAmt,veresiyeTL:0,_selCur:cur,
+    moves:[{type:'start',amt:amt,cur:cur,tlAmt:tlAmt,time:new Date().toISOString()}]
+  };
+  if(dealerIdx>=0) S.night.players.splice(dealerIdx,0,newPlayer);
+  else S.night.players.push(newPlayer);
+  save(); closeM('m-addp'); renderGece();
+  showT(pname(p)+' geceye eklendi!','ts');
+}
+
+/* ══════════════════════════════
+   VERESİYE / KAPAT
+══════════════════════════════ */
+function vSummary(){
+  var g=S.night, vp=g.players.filter(function(p){return !p.isDealer&&p.veresiyeTL>0;});
+  var html='';
+  if(!vp.length){html='<div class="emp"><div class="ei">&#10003;</div>Veresiyeli oyuncu yok</div>';}
+  else{for(var i=0;i<vp.length;i++)html+='<div class="vi"><div style="font-size:14px;font-weight:700;">'+vp[i].name+'</div>'
+    +'<div style="font-family:\'Bebas Neue\',cursive;font-size:26px;color:var(--red2);">&#8378;'+vp[i].veresiyeTL.toFixed(2)+'</div></div>';}
+  document.getElementById('mk-b').innerHTML=html;
+  document.getElementById('mk-a').innerHTML='<button class="btn bgld" onclick="closeM(\'m-kapat\')">Kapat</button>';
+  openM('m-kapat');
+}
+
+function openClose(){
+  var g=S.night, ps=g.players;
+  var totalTL=0,verTL=0;
+  for(var i=0;i<ps.length;i++){if(!ps[i].isDealer){totalTL+=ps[i].totalTL;verTL+=ps[i].veresiyeTL;}}
+  var dealerP=ps.find(function(x){return x.isDealer;});
+  var dealerTL=dealerP?dealerP.totalTL:0;
+
+  var rows='';
+  for(var i=0;i<ps.length;i++){
+    var p=ps[i];
+    if(p.isDealer) continue;
+    var bek=p.totalTL-p.veresiyeTL;
+    rows+='<div style="display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(37,40,64,.4);">'
+      +'<div><div style="font-size:13px;font-weight:700;">'+p.name+'</div>'
+        +'<div style="font-size:10px;color:var(--txt2);">Aldi: &#8378;'+p.totalTL.toFixed(0)+(p.veresiyeTL>0?' &bull; <span style="color:var(--red2);">EFT:&#8378;'+p.veresiyeTL.toFixed(0)+'</span>':'')+'</div>'
+      +'</div>'
+      +'<div style="text-align:right;"><div style="font-size:9px;color:var(--txt3);">Beklenen</div>'
+        +'<div style="font-family:\'Bebas Neue\',cursive;font-size:17px;color:var(--txt2);">&#8378;'+bek.toFixed(0)+'</div></div>'
+      +'<div style="text-align:right;"><div style="font-size:9px;color:var(--txt3);">Iade (TL)</div>'
+        +'<input type="number" id="ret-'+i+'" min="0" step="0.01" placeholder="0"'
+          +' style="width:82px;background:#1a1d2a;border:1.5px solid var(--line2);color:var(--txt);padding:5px 8px;border-radius:7px;font-family:\'Bebas Neue\',cursive;font-size:18px;text-align:center;outline:none;"'
+          +' oninput="calcPrev()"></div>'
+      +'<div style="text-align:right;min-width:70px;" id="fark-'+i+'">'
+        +'<div style="font-size:9px;color:var(--txt3);">Kar/Zarar</div>'
+        +'<div style="font-family:\'Bebas Neue\',cursive;font-size:18px;color:var(--txt3);">—</div>'
+      +'</div>'
+    +'</div>';
+  }
+
+  // Dealer satırı
+  if(dealerP){
+    rows+='<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(37,40,64,.4);">'
+      +'<div><div style="font-size:13px;font-weight:700;color:var(--purple2);">&#9824; Dealer</div>'
+        +'<div style="font-size:10px;color:var(--txt2);">Toplam bahsis</div></div>'
+      +'<div style="text-align:right;"><div style="font-size:9px;color:var(--txt3);">Iade</div>'
+        +'<input type="number" id="ret-dealer" min="0" step="0.01" placeholder="0"'
+          +' style="width:82px;background:#1a1d2a;border:1.5px solid rgba(155,111,232,.4);color:var(--purple2);padding:5px 8px;border-radius:7px;font-family:\'Bebas Neue\',cursive;font-size:18px;text-align:center;outline:none;"'
+          +' oninput="calcPrev()"></div>'
+      +'<div style="font-family:\'Bebas Neue\',cursive;font-size:22px;color:var(--purple2);text-align:right;min-width:70px;">&#8378;'+dealerTL.toFixed(0)+'</div>'
+    +'</div>';
+  }
+
+  document.getElementById('mk-b').innerHTML=
+    '<div style="font-size:11px;color:var(--txt2);line-height:1.6;margin-bottom:12px;">Oyunculardan alinan iade miktarlarini girin. Kasa acigi/fazlasi otomatik hesaplanir. <strong style="color:var(--txt);">Rakamlar tutmasa da kapanabilir.</strong></div>'
+    +'<div style="background:#1a1d2a;border:1px solid var(--line2);border-radius:10px;padding:12px;margin-bottom:12px;">'
+      +'<div style="display:grid;grid-template-columns:1fr auto auto auto;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--line);">'
+        +'<div style="font-size:9px;color:var(--txt3);text-transform:uppercase;letter-spacing:1px;">Oyuncu</div>'
+        +'<div style="font-size:9px;color:var(--txt3);text-align:right;">Beklenen</div>'
+        +'<div style="font-size:9px;color:var(--txt3);text-align:right;">Iade</div>'
+        +'<div style="font-size:9px;color:var(--txt3);text-align:right;">Kar/Zarar</div>'
+      +'</div>'
+      +rows
+    +'</div>'
+    +'<div id="cprev"></div>';
+
+  document.getElementById('mk-a').innerHTML=
+    '<button class="btn bgh" onclick="closeM(\'m-kapat\')">Iptal</button>'
+    +'<button class="btn bgld" onclick="confirmClose()">&#10003; GECEYI KAPAT</button>';
+
+  calcPrev();
+  openM('m-kapat');
+}
+
+function calcPrev(){
+  var g=S.night; if(!g) return;
+  var ps=g.players, totalTL=0,verTL=0,toplamIade=0;
+  for(var i=0;i<ps.length;i++){if(!ps[i].isDealer){totalTL+=ps[i].totalTL;verTL+=ps[i].veresiyeTL;}}
+  var dealerP=ps.find(function(x){return x.isDealer;}), dealerTL=dealerP?dealerP.totalTL:0;
+  var dealerIade=parseFloat((document.getElementById('ret-dealer')||{}).value)||0;
+
+  for(var i=0;i<ps.length;i++){
+    if(ps[i].isDealer) continue;
+    var p=ps[i];
+    var re=document.getElementById('ret-'+i), fe=document.getElementById('fark-'+i);
+    if(!re||!fe) continue;
+    var ret=parseFloat(re.value)||0;
+    toplamIade+=ret;
+    var bek=p.totalTL-p.veresiyeTL, fark=ret-bek;
+    var renk=Math.abs(fark)<0.01?'var(--txt2)':fark>0?'var(--grn2)':'var(--red2)';
+    var str=Math.abs(fark)<0.01?'&#8212;':(fark>0?'+':'')+'&#8378;'+fark.toFixed(0);
+    fe.querySelector('div:last-child').style.color=renk;
+    fe.querySelector('div:last-child').innerHTML=str;
+  }
+  toplamIade+=dealerIade;
+
+  var netKasa=totalTL-verTL, kasaFarki=netKasa-toplamIade+dealerIade;
+  var kfRenk=Math.abs(kasaFarki)<0.01?'var(--grn2)':kasaFarki>0?'var(--grn2)':'var(--red2)';
+  var kfLbl=Math.abs(kasaFarki)<0.01?'KASA DENGEDE':kasaFarki>0?'KASA FAZLASI':'KASA ACIGI';
+
+  var prevEl=document.getElementById('cprev'); if(!prevEl) return;
+  prevEl.innerHTML='<div style="background:#1a1d2a;border:1px solid var(--line2);border-radius:10px;padding:14px;">'
+    +'<div style="display:flex;justify-content:space-between;margin-bottom:6px;">'
+      +'<span style="font-size:11px;color:var(--txt2);">Toplam Satis</span>'
+      +'<div style="text-align:right;"><div style="font-family:\'Bebas Neue\',cursive;font-size:20px;color:var(--gold2);">&#8378;'+totalTL.toFixed(2)+'</div>'
+        +'<div style="font-size:10px;color:var(--txt3);">$'+(totalTL/S.cfg.usd).toFixed(2)+' &bull; &#8364;'+(totalTL/S.cfg.eur).toFixed(2)+'</div></div>'
+    +'</div>'
+    +'<div style="display:flex;justify-content:space-between;margin-bottom:6px;">'
+      +'<span style="font-size:11px;color:var(--txt2);">EFT (-)</span>'
+      +'<div style="font-family:\'Bebas Neue\',cursive;font-size:18px;color:var(--red2);">-&#8378;'+verTL.toFixed(2)+'</div>'
+    +'</div>'
+    +(dealerTL>0?'<div style="display:flex;justify-content:space-between;margin-bottom:6px;">'
+      +'<span style="font-size:11px;color:var(--txt2);">Dealer Bahsis (+)</span>'
+      +'<div style="font-family:\'Bebas Neue\',cursive;font-size:18px;color:var(--purple2);">+&#8378;'+dealerTL.toFixed(2)+'</div>'
+    +'</div>':'')
+    +'<div style="border-top:1.5px solid var(--line2);padding-top:11px;margin-top:6px;display:flex;justify-content:space-between;align-items:flex-end;">'
+      +'<span style="font-family:\'Bebas Neue\',cursive;font-size:12px;letter-spacing:1px;color:var(--txt2);">NET KASA</span>'
+      +'<div style="text-align:right;">'
+        +'<div style="font-family:\'Bebas Neue\',cursive;font-size:40px;color:'+(netKasa>=0?'var(--grn2)':'var(--red2)')+';">'+(netKasa>=0?'+':'')+'&#8378;'+netKasa.toFixed(2)+'</div>'
+        +'<div style="font-size:10px;color:var(--txt3);">'+(netKasa>=0?'+':'')+'$'+(netKasa/S.cfg.usd).toFixed(2)+' &bull; '+(netKasa>=0?'+':'')+'&#8364;'+(netKasa/S.cfg.eur).toFixed(2)+'</div>'
+      +'</div>'
+    +'</div>'
+    +(toplamIade>0?'<div style="border-top:1px dashed var(--line2);padding-top:9px;margin-top:9px;display:flex;justify-content:space-between;align-items:center;">'
+      +'<div><div style="font-size:11px;font-weight:700;color:'+kfRenk+';">'+kfLbl+'</div>'
+        +'<div style="font-size:10px;color:var(--txt3);">Beklenen iade ile fark</div></div>'
+      +'<div style="font-family:\'Bebas Neue\',cursive;font-size:26px;color:'+kfRenk+';">'+(Math.abs(kasaFarki)<0.01?'DENGEDE':(kasaFarki>0?'+':'')+'&#8378;'+Math.abs(kasaFarki).toFixed(2))+'</div>'
+    +'</div>':'<div style="text-align:center;font-size:11px;color:var(--txt3);padding-top:8px;">Iade miktarlarini girdikce kasa farki gorulur</div>')
+  +'</div>';
+}
+
+function confirmClose(){
+  var g=S.night, ps=g.players;
+  for(var i=0;i<ps.length;i++){
+    if(!ps[i].isDealer) ps[i].returned=parseFloat((document.getElementById('ret-'+i)||{}).value)||0;
+    else ps[i].returned=parseFloat((document.getElementById('ret-dealer')||{}).value)||0;
+  }
+  for(var i=0;i<ps.length;i++){
+    var p=ps[i]; if(p.isDealer||p.veresiyeTL<=0) continue;
+    S.debts.push({id:''+Date.now()+Math.floor(Math.random()*9999),
+      playerId:p.id,playerName:p.name,nightId:g.id,nightName:g.ad,nightDate:g.tarih,
+      tlAmt:p.veresiyeTL,paid:false,created:new Date().toISOString()});
+  }
+  g.closeTime=new Date().toISOString();
+  S.history.unshift(JSON.parse(JSON.stringify(g)));
+  S.night=null;
+  save(); closeM('m-kapat'); renderAll();
+  showT('Gece kaydedildi!','ts');
+}
+
+/* ══════════════════════════════
+   İSTATİSTİK / KURSUS
+══════════════════════════════ */
+function resetStatDates(){
+  var sFrom=document.getElementById('stat-from'), sTo=document.getElementById('stat-to');
+  if(sFrom) sFrom.value='2020-01-01';
+  if(sTo) sTo.value=new Date().toISOString().split('T')[0];
+  renderIstat();
+}
+
+function renderIstat(){
+  var el=document.getElementById('istat-content'); if(!el) return;
+  var fromEl=document.getElementById('stat-from'), toEl=document.getElementById('stat-to');
+  var from=fromEl?fromEl.value:'2020-01-01', to=toEl?toEl.value:new Date().toISOString().split('T')[0];
+
+  // Filtrelenmiş geceler
+  var geceler=S.history.filter(function(g){return g.tarih>=from&&g.tarih<=to;});
+  if(!geceler.length){
+    el.innerHTML='<div class="emp"><div class="ei">&#127942;</div>Bu tarih araliginda gece bulunamadi</div>';
+    return;
+  }
+
+  // Her oyuncu için istatistik
+  var pStats={};
+  for(var gi=0;gi<geceler.length;gi++){
+    var g=geceler[gi];
+    var totalSatis=0;
+    for(var pi=0;pi<g.players.length;pi++){if(!g.players[pi].isDealer) totalSatis+=g.players[pi].totalTL;}
+    var totalIade=0;
+    for(var pi=0;pi<g.players.length;pi++){if(!g.players[pi].isDealer) totalIade+=g.players[pi].returned||0;}
+
+    for(var pi=0;pi<g.players.length;pi++){
+      var p=g.players[pi]; if(p.isDealer) continue;
+      var pid=p.id, pn=p.name;
+      if(!pStats[pid]) pStats[pid]={id:pid,name:pn,oyun:0,kazandi:0,kaybetti:0,totalOdedi:0,totalIade:0,netTL:0};
+      var st=pStats[pid];
+      st.oyun++;
+      var ret=p.returned||0;
+      var net=ret-(p.totalTL-p.veresiyeTL);
+      st.totalOdedi+=p.totalTL;
+      st.totalIade+=ret;
+      st.netTL+=net;
+      if(net>=0) st.kazandi++; else st.kaybetti++;
+    }
+  }
+
+  // Sırala: net TL'ye göre
+  var sirali=Object.values(pStats).filter(function(s){return s.oyun>0;});
+  sirali.sort(function(a,b){return b.netTL-a.netTL;});
+
+  // Top stat
+  var topTL=sirali.length>0?sirali[0].netTL:0;
+  var topOyuncu=sirali.length>0?sirali[0].name:'—';
+
+  var html='<div class="stat-hero">'
+    +'<div style="font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--txt3);margin-bottom:12px;">&#127942; SEZON LIDERI</div>'
+    +'<div style="font-family:\'Bebas Neue\',cursive;font-size:36px;color:var(--gold2);">'+topOyuncu+'</div>'
+    +'<div style="font-family:\'Bebas Neue\',cursive;font-size:24px;color:'+(topTL>=0?'var(--grn2)':'var(--red2)')+';">'+(topTL>=0?'+':'')+'&#8378;'+topTL.toFixed(2)+'</div>'
+    +'<div style="font-size:11px;color:var(--txt2);margin-top:6px;">'+geceler.length+' gece &bull; '+from+' – '+to+'</div>'
+  +'</div>';
+
+  html+='<div class="box"><div class="bhd"><h2>SIRALAMA</h2><span style="font-size:11px;color:var(--txt2);">'+sirali.length+' oyuncu</span></div>';
+
+  for(var i=0;i<sirali.length;i++){
+    var st=sirali[i];
+    var numCls=i===0?'r1':i===1?'r2':i===2?'r3':'';
+    var netRenk=st.netTL>=0?'var(--grn2)':'var(--red2)';
+    var winRate=st.oyun>0?Math.round(st.kazandi/st.oyun*100):0;
+    var enc=encodeURIComponent(JSON.stringify({id:st.id,from:from,to:to}));
+    html+='<div class="rank-item" onclick="showPStat(\''+enc+'\',\''+st.name+'\')">'
+      +'<div class="rank-num '+numCls+'">'+( i===0?'&#127942;':i===1?'&#129352;':i===2?'&#129353;':'#'+(i+1))+'</div>'
+      +'<div class="avt">'+st.name.charAt(0).toUpperCase()+'</div>'
+      +'<div style="flex:1;">'
+        +'<div style="font-size:14px;font-weight:700;">'+st.name+'</div>'
+        +'<div style="font-size:10px;color:var(--txt2);">'+st.oyun+' oyun &bull; %'+winRate+' kazanma &bull; &#128504; '+st.kazandi+' / &#10060; '+st.kaybetti+'</div>'
+      +'</div>'
+      +'<div style="text-align:right;">'
+        +'<div style="font-family:\'Bebas Neue\',cursive;font-size:22px;color:'+netRenk+';">'+(st.netTL>=0?'+':'')+'&#8378;'+st.netTL.toFixed(0)+'</div>'
+        +'<div style="font-size:10px;color:var(--txt3);">net</div>'
+      +'</div>'
+    +'</div>';
+  }
+  html+='</div>';
+  el.innerHTML=html;
+}
+
+function showPStat(enc, defName){
+  var data; try{data=JSON.parse(decodeURIComponent(enc));}catch(e){return;}
+  var pid=data.id, from=data.from, to=data.to;
+  var geceler=S.history.filter(function(g){return g.tarih>=from&&g.tarih<=to;});
+  var geceRows='', oyun=0, kazandi=0, kaybetti=0, toplamOdedi=0, toplamIade=0, netTL=0;
+
+  for(var gi=0;gi<geceler.length;gi++){
+    var g=geceler[gi];
+    var p=null;
+    for(var pi=0;pi<g.players.length;pi++){if(g.players[pi].id===pid){p=g.players[pi];break;}}
+    if(!p) continue;
+    oyun++;
+    var ret=p.returned||0;
+    var net=ret-(p.totalTL-p.veresiyeTL);
+    toplamOdedi+=p.totalTL; toplamIade+=ret; netTL+=net;
+    if(net>=0) kazandi++; else kaybetti++;
+    var renk=net>=0?'var(--grn2)':'var(--red2)';
+    geceRows+='<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(37,40,64,.38);">'
+      +'<div><div style="font-size:13px;font-weight:600;">'+g.ad+'</div>'
+        +'<div style="font-size:10px;color:var(--txt2);">'+fmtD(g.tarih)+' &bull; Aldi: &#8378;'+p.totalTL.toFixed(0)+(p.veresiyeTL>0?' &bull; Ver:&#8378;'+p.veresiyeTL.toFixed(0):'')+'</div>'
+      +'</div>'
+      +'<div style="font-family:\'Bebas Neue\',cursive;font-size:22px;color:'+renk+';">'+(net>=0?'+':'')+'&#8378;'+net.toFixed(0)+'</div>'
+    +'</div>';
+  }
+
+  var winRate=oyun>0?Math.round(kazandi/oyun*100):0;
+  var netRenk=netTL>=0?'var(--grn2)':'var(--red2)';
+
+  document.getElementById('mps-t').textContent=defName+' — Detay Rapor';
+  document.getElementById('mps-b').innerHTML=
+    '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;">'
+      +'<div class="ktile '+(netTL>=0?'green':'red')+'" style="padding:12px;">'
+        +'<div class="kl">NET</div>'
+        +'<div style="font-family:\'Bebas Neue\',cursive;font-size:26px;color:'+(netTL>=0?'var(--grn2)':'var(--red2)')+';">'+(netTL>=0?'+':'')+'&#8378;'+netTL.toFixed(0)+'</div>'
+      +'</div>'
+      +'<div class="ktile gold" style="padding:12px;">'
+        +'<div class="kl">KAZANMA</div>'
+        +'<div style="font-family:\'Bebas Neue\',cursive;font-size:26px;color:var(--gold2);">%'+winRate+'</div>'
+        +'<div style="font-size:10px;color:var(--txt2);">'+kazandi+'/'+oyun+' oyun</div>'
+      +'</div>'
+      +'<div class="ktile" style="padding:12px;"><div class="kl">OYNADI</div>'
+        +'<div style="font-family:\'Bebas Neue\',cursive;font-size:26px;color:var(--txt);">'+oyun+'</div>'
+        +'<div style="font-size:10px;color:var(--txt2);">&#128504; '+kazandi+' &#10060; '+kaybetti+'</div>'
+      +'</div>'
+    +'</div>'
+    +'<div style="display:flex;justify-content:space-between;margin-bottom:12px;padding:10px 12px;background:var(--card);border-radius:8px;">'
+      +'<div><div style="font-size:10px;color:var(--txt2);">Toplam Odedi</div>'
+        +'<div style="font-family:\'Bebas Neue\',cursive;font-size:18px;color:var(--gold2);">&#8378;'+toplamOdedi.toFixed(2)+'</div></div>'
+      +'<div style="text-align:right;"><div style="font-size:10px;color:var(--txt2);">Toplam Iade Aldi</div>'
+        +'<div style="font-family:\'Bebas Neue\',cursive;font-size:18px;color:var(--grn2);">&#8378;'+toplamIade.toFixed(2)+'</div></div>'
+    +'</div>'
+    +'<div style="font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--txt3);margin-bottom:10px;">GECE GECE DETAY</div>'
+    +(geceRows||'<div class="emp"><div class="ei">—</div>Bu donemde gece yok</div>');
+  openM('m-pstat');
+}
+
+/* ══════════════════════════════
+   OYUNCULAR
+══════════════════════════════ */
+function renderPlayers(){
+  var el=document.getElementById('plist'), cn=document.getElementById('pcnt');
+  if(!el) return;
+  if(cn) cn.textContent=S.players.length;
+  if(!S.players.length){el.innerHTML='<div class="emp"><div class="ei">&#128100;</div>Henuz oyuncu yok</div>';return;}
+  var html='';
+  for(var i=0;i<S.players.length;i++){
+    var p=S.players[i];
+    html+='<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(37,40,64,.5);">'
+      +'<div class="row" style="gap:8px;"><div class="avt">'+pname(p).charAt(0).toUpperCase()+'</div>'
+        +'<div><div style="font-size:14px;font-weight:700;">'+p.name+'</div>'
+          +(p.nick?'<div style="font-size:10px;color:var(--txt3);">'+p.nick+'</div>':'')
+        +'</div></div>'
+      +'<button class="btn bred bxs" onclick="delPlayer(\''+p.id+'\')">Sil</button>'
+    +'</div>';
+  }
+  el.innerHTML=html;
+}
+
+function addPlayer(){
+  var name=((document.getElementById('inp-ad')||{}).value||'').trim();
+  var nick=((document.getElementById('inp-nick')||{}).value||'').trim();
+  if(!name){showT('Ad girin','te');return;}
+  for(var i=0;i<S.players.length;i++){if(S.players[i].name.toLowerCase()===name.toLowerCase()){showT('Bu isim zaten var','te');return;}}
+  S.players.push({id:''+Date.now(),name:name,nick:nick,added:new Date().toISOString()});
+  document.getElementById('inp-ad').value='';
+  if(document.getElementById('inp-nick')) document.getElementById('inp-nick').value='';
+  save(); renderPlayers();
+  showT(name+' eklendi','ts');
+}
+
+function delPlayer(id){
+  var p=null;
+  for(var i=0;i<S.players.length;i++){if(S.players[i].id===id){p=S.players[i];break;}}
+  if(!p) return;
+  document.getElementById('ms-txt').textContent='"'+pname(p)+'" silinsin mi?';
+  document.getElementById('ms-btn').onclick=function(){
+    S.players=S.players.filter(function(x){return x.id!==id;});
+    save(); renderPlayers(); closeM('m-sil');
+    showT('Oyuncu silindi','ti');
+  };
+  openM('m-sil');
+}
+
+/* ══════════════════════════════
+   BORCLAR
+══════════════════════════════ */
+function renderDebts(){
+  var active=S.debts.filter(function(d){return !d.paid;});
+  var paid=S.debts.filter(function(d){return d.paid;});
+  var vs=document.getElementById('vstats');
+  if(vs){
+    var tot=0; for(var i=0;i<active.length;i++) tot+=active[i].tlAmt;
+    vs.innerHTML='<div class="ktile red"><div class="kl">AKTIF BORC</div><div class="kv">'+active.length+'</div><div class="ks">kisi</div></div>'
+      +'<div class="ktile red"><div class="kl">TOPLAM TL</div><div class="kv">&#8378;'+tot.toFixed(0)+'</div></div>'
+      +'<div class="ktile green"><div class="kl">ODENDI</div><div class="kv">'+paid.length+'</div><div class="ks">kayit</div></div>';
+  }
+  var ae=document.getElementById('vact');
+  if(ae){
+    if(!active.length){ae.innerHTML='<div class="emp"><div class="ei">&#10003;</div>Aktif borc yok</div>';}
+    else{
+      var h='';
+      for(var i=0;i<active.length;i++){
+        var d=active[i];
+        h+='<div class="vi"><div><div style="font-size:14px;font-weight:700;">'+d.playerName+'</div>'
+          +'<div style="font-size:10px;color:var(--txt2);">'+d.nightName+' &bull; '+fmtD(d.created)+'</div></div>'
+          +'<div class="row" style="gap:10px;">'
+            +'<div style="font-family:\'Bebas Neue\',cursive;font-size:24px;color:var(--red2);">&#8378;'+d.tlAmt.toFixed(2)+'</div>'
+            +'<button class="btn bgrn bsm" onclick="payDebt(\''+d.id+'\')">&#10003; Ode</button>'
+          +'</div></div>';
+      }
+      ae.innerHTML=h;
+    }
+  }
+  var pe=document.getElementById('vpaid');
+  if(pe){
+    if(!paid.length){pe.innerHTML='<div class="emp" style="padding:16px;"><div class="ei">—</div>Odenmis kayit yok</div>';}
+    else{
+      var h='';
+      for(var i=paid.length-1;i>=0;i--){
+        var d=paid[i];
+        h+='<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(37,40,64,.35);">'
+          +'<div><div style="font-size:13px;font-weight:600;">'+d.playerName+'</div>'
+            +'<div style="font-size:10px;color:var(--txt3);">'+d.nightName+'</div></div>'
+          +'<span class="bdg bg-g">&#10003; Odendi</span></div>';
+      }
+      pe.innerHTML=h;
+    }
+  }
+}
+
+function payDebt(id){
+  var d=null;
+  for(var i=0;i<S.debts.length;i++){if(S.debts[i].id===id){d=S.debts[i];break;}}
+  if(!d) return;
+  document.getElementById('mo-b').innerHTML='<div style="font-size:15px;font-weight:700;margin-bottom:4px;">'+d.playerName+'</div>'
+    +'<div style="font-size:11px;color:var(--txt2);margin-bottom:14px;">'+d.nightName+'</div>'
+    +'<div style="font-family:\'Bebas Neue\',cursive;font-size:48px;color:var(--red2);">&#8378;'+d.tlAmt.toFixed(2)+'</div>';
+  document.getElementById('mo-btn').onclick=function(){
+    d.paid=true; d.paidTime=new Date().toISOString();
+    save(); renderDebts(); closeM('m-ode');
+    showT(d.playerName+' borcu odendi','ts');
+  };
+  openM('m-ode');
+}
+
+/* ══════════════════════════════
+   GEÇMİŞ
+══════════════════════════════ */
+function renderHistory(){
+  var el=document.getElementById('hlist'); if(!el) return;
+  if(!S.history.length){el.innerHTML='<div class="emp"><div class="ei">&#128220;</div>Henuz kayitli gece yok</div>';return;}
+  var html='';
+  for(var i=0;i<S.history.length;i++){
+    var g=S.history[i], tTL=0, vTL=0, hasV=false;
+    for(var j=0;j<g.players.length;j++){if(!g.players[j].isDealer){tTL+=g.players[j].totalTL;vTL+=g.players[j].veresiyeTL;if(g.players[j].veresiyeTL>0)hasV=true;}}
+    var net=tTL-vTL, enc=encodeURIComponent(JSON.stringify(g));
+    html+='<div class="hi"><div style="display:flex;justify-content:space-between;align-items:center;">'
+      +'<div style="flex:1;cursor:pointer;" onclick="showHist(\'+enc+\')">'+
+        +'<div style="font-size:14px;font-weight:700;">'+g.ad+'</div>'
+        +'<div style="font-size:10px;color:var(--txt3);margin-top:2px;">'+fmtD(g.tarih)+'</div>'
+        +'<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">'
+          +'<span class="bdg bg-o">'+(g.players.length-1)+' oyuncu</span>'
+          +'<span class="bdg bg-x">&#8378;'+tTL.toFixed(0)+' kasa</span>'
+          +(hasV?'<span class="bdg bg-r">EFT Var</span>':'<span class="bdg bg-g">Temiz</span>')
+        +'</div>'
+      +'</div>'
+      +'<div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;margin-left:10px;">'
+        +'<div style="font-family:\'Bebas Neue\',cursive;font-size:26px;color:'+(net>=0?'var(--grn2)':'var(--red2)')+';">'+(net>=0?'+':'')+'&#8378;'+net.toFixed(0)+'</div>'
+        +'<button class="btn bred bxs" onclick="event.stopPropagation();gececiSil(\''+g.id+'\')">&#128465; Sil</button>'
+      +'</div>'
+    +'</div></div>';
+  }
+  el.innerHTML=html;
+}
+
+function gececiSil(id){
+  var idx=-1;
+  for(var i=0;i<S.history.length;i++){if(S.history[i].id===id){idx=i;break;}}
+  if(idx===-1) return;
+  var gad=S.history[idx].ad;
+  if(!confirm('"'+gad+'" gecesini silmek istediginizden emin misiniz?')) return;
+  S.history.splice(idx,1);
+  save(); renderHistory(); renderIstat();
+  showT('Gece silindi','ti');
+}
+
+function showHist(enc){
+  var g; try{g=JSON.parse(decodeURIComponent(enc));}catch(e){return;}
+  var tTL=0, vTL=0;
+  for(var i=0;i<g.players.length;i++){if(!g.players[i].isDealer){tTL+=g.players[i].totalTL;vTL+=g.players[i].veresiyeTL;}}
+  var net=tTL-vTL, rows='';
+  for(var i=0;i<g.players.length;i++){
+    var p=g.players[i];
+    var ret=p.returned||0, pnet=p.isDealer?p.totalTL:ret-(p.totalTL-p.veresiyeTL);
+    var renk=pnet>=0?'var(--grn2)':'var(--red2)';
+    rows+='<tr><td style="font-weight:700;">'+(p.isDealer?'&#9824; Dealer':p.name)+'</td>'
+      +'<td style="font-family:\'Bebas Neue\',cursive;font-size:16px;color:var(--gold2);">&#8378;'+p.totalTL.toFixed(0)+'</td>'
+      +'<td style="color:var(--red2);">'+(p.veresiyeTL>0?'&#8378;'+p.veresiyeTL.toFixed(0):'—')+'</td>'
+      +'<td style="font-family:\'Bebas Neue\',cursive;font-size:16px;color:'+renk+';">'+(pnet>=0?'+':'')+'&#8378;'+pnet.toFixed(0)+'</td>'
+    +'</tr>';
+  }
+  document.getElementById('mh-t').textContent=g.ad;
+  document.getElementById('mh-b').innerHTML=
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">'
+      +'<div style="font-size:10px;color:var(--txt2);">'+fmtD(g.tarih)+' &bull; '+g.cur+'</div>'
+      +'<button class="btn bred bxs" onclick="closeM(\'m-hist\');gececiSil(\''+g.id+'\')">&#128465; Geceyi Sil</button>'
+    +'</div>'
+    +'<div style="overflow-x:auto;"><table class="ctbl"><thead><tr><th>Oyuncu</th><th>Aldi</th><th>EFT</th><th>Kar/Zarar</th></tr></thead>'
+    +'<tbody>'+rows+'</tbody></table></div>'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;background:#1a1d2a;border-radius:9px;padding:14px;margin-top:12px;">'
+      +'<span style="font-family:\'Bebas Neue\',cursive;font-size:13px;letter-spacing:1px;color:var(--txt2);">NET KASA</span>'
+      +'<span style="font-family:\'Bebas Neue\',cursive;font-size:40px;color:'+(net>=0?'var(--grn2)':'var(--red2)')+';">'+(net>=0?'+':'')+'&#8378;'+net.toFixed(2)+'</span>'
+    +'</div>';
+  openM('m-hist');
+}
+
+/* ══════════════════════════════
+   AYARLAR
+══════════════════════════════ */
+function renderSettings(){
+  var el=document.getElementById('curdsp');
+  if(el) el.innerHTML='1 USD = <strong style="color:var(--gold2);">&#8378;'+S.cfg.usd+'</strong><br>1 EUR = <strong style="color:var(--gold2);">&#8378;'+S.cfg.eur+'</strong>';
+}
+function saveCur(){
+  var u=parseFloat((document.getElementById('s-usd')||{}).value);
+  var e=parseFloat((document.getElementById('s-eur')||{}).value);
+  if(!u||!e){showT('Gecerli kur girin','te');return;}
+  S.cfg.usd=u; S.cfg.eur=e; save(); renderSettings(); showT('Kurlar kaydedildi','ts');
+}
+function saveCfg(){
+  var el=document.getElementById('s-dcur'); if(el){S.cfg.defCur=el.value;_dispCur=el.value;}
+  save(); renderAll(); showT('Ayarlar kaydedildi','ts');
+}
+function exportD(){
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));
+  a.download='poker_'+new Date().toISOString().split('T')[0]+'.json';
+  a.click(); showT('Disa aktarildi','ts');
+}
+function importD(inp){
+  var f=inp.files[0]; if(!f) return;
+  var r=new FileReader();
+  r.onload=function(ev){
+    try{var d=JSON.parse(ev.target.result);if(!confirm('Mevcut veriler silinecek. Devam?'))return;S=d;save();renderAll();showT('Ice aktarildi','ts');}
+    catch(ex){showT('Gecersiz dosya','te');}
+  };
+  r.readAsText(f);
+}
+function wipeAll(){
+  if(!confirm('TUM veriler silinecek!'))return;
+  if(!confirm('Son onay?'))return;
+  localStorage.removeItem('pkr8');
+  S={players:[],night:null,history:[],debts:[],cfg:{usd:45,eur:52,defCur:'TL'}};
+  renderAll(); showT('Veriler silindi','ti');
+}
+
+/* ══════════════════════════════
+   MODAL / TOAST
+══════════════════════════════ */
+function openM(id){var e=document.getElementById(id);if(e)e.classList.add('on');}
+function closeM(id){var e=document.getElementById(id);if(e)e.classList.remove('on');}
+function showT(msg,type){
+  var el=document.getElementById('tst'); if(!el) return;
+  el.textContent=msg; el.className='toast on '+(type||'ti');
+  clearTimeout(_tt); _tt=setTimeout(function(){el.className='toast';},2800);
+}
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
+}
+
+init();
+</script>
+</body>
+</html>
